@@ -1,0 +1,7 @@
+project_id = "coastal-sentinel"
+
+# Only the setting this project needs. The buoy has no user login,
+# so the ingest function must not demand a Supabase login token.
+# It checks the buoy's own x-device-key instead.
+[functions.ingest]
+verify_jwt = false
