@@ -5,7 +5,6 @@
 //  It gathers the facts (buoy, value, trend, other buoys with the same
 //  alert) and fills a fixed English + Arabic template (source = "template").
 //  No outside AI service and no subscription: it works offline and costs nothing.
-//  (v0.9: the optional Claude writer was removed on purpose.)
 // =============================================================
 import type { Db } from "./index.ts";
 

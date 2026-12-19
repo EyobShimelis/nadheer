@@ -15,13 +15,13 @@ page.on("request", (r) => {
   } else r.continue();
 });
 await page.evaluateOnNewDocument(() => localStorage.setItem("cs-lang", "en"));
-await page.goto("file:///home/claude/sw/dashboard/index.html?demo=1", { waitUntil: "load" });
+await page.goto(new URL("../dashboard/index.html?demo=1", import.meta.url).href, { waitUntil: "load" });
 await new Promise((r) => setTimeout(r, 2500));
 await page.click("#slick-toggle");
 await new Promise((r) => setTimeout(r, 2500));
 const note = await page.$eval("#slick-note", (e) => e.textContent);
 const paths = await page.$$eval("path.leaflet-interactive", (els) => els.length);
-await page.screenshot({ path: "/home/claude/sw/test/dash-sat.png" });
+await page.screenshot({ path: "test/dash-sat.png" });
 // Arabic too
 await page.evaluate(() => { localStorage.setItem("cs-lang", "ar"); });
 await page.reload({ waitUntil: "load" }); await new Promise((r) => setTimeout(r, 2000));

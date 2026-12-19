@@ -5,7 +5,7 @@ p.on("pageerror", (e) => errs.push("PAGEERROR " + e.message));
 p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|ERR_|net::/.test(m.text())) errs.push(m.text()); });
 await p.setViewport({ width: 1400, height: 1700 });
 await p.evaluateOnNewDocument(() => localStorage.setItem("cs-lang", "en"));
-await p.goto("file:///home/claude/sw/dashboard/index.html?demo=1", { waitUntil: "load" });
+await p.goto(new URL("../dashboard/index.html?demo=1", import.meta.url).href, { waitUntil: "load" });
 await new Promise((r) => setTimeout(r, 36000));          // spill starts ~25 s after load
 await p.screenshot({ path: "/tmp/v07_spill.png", fullPage: true });
 // report a sheen

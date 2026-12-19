@@ -13,13 +13,13 @@ page.on("request", (r) => {
   } else r.continue();
 });
 await page.evaluateOnNewDocument(() => localStorage.setItem("cs-lang", "en"));
-await page.goto("file:///home/claude/sw/dashboard/index.html", { waitUntil: "load" });
+await page.goto(new URL("../dashboard/index.html", import.meta.url).href, { waitUntil: "load" });
 await new Promise((r) => setTimeout(r, 2500));
 await page.evaluate(() => { const b = document.querySelector(".buoy[data-id=\"sentinel-02\"]"); if (b) b.click(); });
 await new Promise((r) => setTimeout(r, 1000));
 await page.evaluate(() => { const t = document.getElementById("table-toggle"); if (t) t.click(); });
 await new Promise((r) => setTimeout(r, 4000));
-await page.screenshot({ path: "/home/claude/sw/test/dash-real.png", fullPage: true });
+await page.screenshot({ path: "test/dash-real.png", fullPage: true });
 const st = await page.evaluate(() => ({ demoBanner: !document.getElementById("demo-banner").hidden, err: document.getElementById("err").textContent, buoys: window.__cs.buoys.length, alerts: window.__cs.alerts.map(a => [a.buoy_id, a.severity, (a.summary_en||"").slice(0,40)]), readings: window.__cs.readings.length, sel: window.__cs.selected }));
 console.log(JSON.stringify(st, null, 1));
 const seen = await (await fetch("http://127.0.0.1:8799/__seen")).json();

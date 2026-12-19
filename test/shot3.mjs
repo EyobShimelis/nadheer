@@ -3,10 +3,10 @@ const browser = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome
 const page = await browser.newPage();
 await page.setViewport({ width: 390, height: 900, isMobile: true });
 await page.evaluateOnNewDocument(() => localStorage.setItem("cs-lang", "en"));
-await page.goto("file:///home/claude/sw/dashboard/index.html", { waitUntil: "load" });
+await page.goto(new URL("../dashboard/index.html", import.meta.url).href, { waitUntil: "load" });
 await page.click("#spill");
 await new Promise((r) => setTimeout(r, 20000));
 const order = await page.evaluate(() => ["kpis","card-alerts","card-map","card-charts","card-buoys"].map(id => [id, Math.round(document.getElementById(id).getBoundingClientRect().top)]));
 console.log(JSON.stringify(order));
-await page.screenshot({ path: "/home/claude/sw/test/dash-mobile-en.png", clip: { x: 0, y: 0, width: 390, height: 900 } });
+await page.screenshot({ path: "test/dash-mobile-en.png", clip: { x: 0, y: 0, width: 390, height: 900 } });
 await browser.close();

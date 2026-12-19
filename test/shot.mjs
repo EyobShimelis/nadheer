@@ -1,5 +1,5 @@
 import puppeteer from "puppeteer-core";
-const url = "file:///home/claude/sw/dashboard/index.html";
+const url = new URL("../dashboard/index.html", import.meta.url).href;
 const browser = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"], headless: true });
 const page = await browser.newPage();
 const errors = [];
@@ -9,17 +9,17 @@ await page.setViewport({ width: 1400, height: 1250 });
 await page.evaluateOnNewDocument(() => localStorage.setItem("cs-lang", "en"));
 await page.goto(url, { waitUntil: "load" });
 await new Promise((r) => setTimeout(r, 2500));
-await page.screenshot({ path: "/home/claude/sw/test/dash-en-calm.png" });
+await page.screenshot({ path: "test/dash-en-calm.png" });
 await new Promise((r) => setTimeout(r, 36000));   // spill reaches all buoys
-await page.screenshot({ path: "/home/claude/sw/test/dash-en-spill.png" });
+await page.screenshot({ path: "test/dash-en-spill.png" });
 const st = await page.evaluate(() => ({ alerts: window.__cs.alerts.map(a => [a.buoy_id, a.kind, a.severity, !!a.resolved_at]), sel: window.__cs.selected, n: window.__cs.readings.length }));
 console.log(JSON.stringify(st));
 await page.click("#lang");
 await new Promise((r) => setTimeout(r, 800));
-await page.screenshot({ path: "/home/claude/sw/test/dash-ar.png" });
+await page.screenshot({ path: "test/dash-ar.png" });
 await page.setViewport({ width: 390, height: 1700, isMobile: true });
 await new Promise((r) => setTimeout(r, 800));
-await page.screenshot({ path: "/home/claude/sw/test/dash-mobile.png" });
+await page.screenshot({ path: "test/dash-mobile.png" });
 console.log("ERRORS:", errors.filter(e => !/tile.openstreetmap|ERR_|Failed to load resource/.test(e)).join("\n") || "none");
 console.log("network-ish:", errors.filter(e => /tile|ERR_|Failed to load/.test(e)).length);
 await browser.close();
