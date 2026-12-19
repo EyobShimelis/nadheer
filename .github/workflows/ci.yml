@@ -91,6 +91,8 @@ jobs:
         run: node test/drift_test.mjs
       - name: Simulator runs (dry run)
         run: node tools/simulator.mjs --scenario demo --dry-run --count 10 --interval 0 --seed 1
+      - name: Python chart library for the tools
+        run: pip install matplotlib
       - name: Threshold tool runs on the example log
         run: python3 tools/thresholds.py tools/example_jar_log.csv --out /tmp/th
       - name: False-alarm library tool runs on the example log
