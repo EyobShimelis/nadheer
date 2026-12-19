@@ -1,0 +1,20 @@
+import puppeteer from "puppeteer-core";
+const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"], headless: true });
+const p = await b.newPage(); const errs = [];
+p.on("pageerror", (e) => errs.push("PAGEERROR " + e.message));
+await p.setViewport({ width: 1400, height: 1700 });
+await p.evaluateOnNewDocument(() => localStorage.setItem("cs-lang", "en"));
+await p.goto("file:///tmp/dashreal/index.html", { waitUntil: "load" });
+await new Promise((r) => setTimeout(r, 9000));
+const st = await p.evaluate(() => ({ err: window.__cs.error, cues: window.__cs.cues.length, hasCues: window.__cs.hasCues, reports: window.__cs.reports.length, hasReports: window.__cs.hasReports,
+  rd: window.__cs.readings.length, lastRd: window.__cs.readings.at(-1), drift: Object.values(window.__cs.drift).map((d) => d.hits.map((h) => h.site.name)) }));
+await p.click("#report-open"); await new Promise((r) => setTimeout(r, 300));
+const box = await (await p.$("#map")).boundingBox();
+await p.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.8); await new Promise((r) => setTimeout(r, 300));
+await p.type("#rep-note", "test from dashboard 0501234567");
+await p.click("#rep-send"); await new Promise((r) => setTimeout(r, 1500));
+const msg = await p.$eval("#rep-msg", (e) => e.textContent);
+const after = await p.evaluate(() => ({ n: window.__cs.reports.length, note: window.__cs.reports[0].note }));
+await p.screenshot({ path: "/tmp/v07_real.png", fullPage: true });
+console.log(JSON.stringify({ errs, st: { ...st, lastRd: { battery_pct: st.lastRd.battery_pct, box_temp_c: st.lastRd.box_temp_c, box_rh: st.lastRd.box_rh } }, msg, after }, null, 1));
+await b.close();

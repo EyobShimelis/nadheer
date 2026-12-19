@@ -1,0 +1,62 @@
+{
+ "assumptions": {
+  "battery_wh": 13.32,
+  "boost_eff": 0.85,
+  "ldo_ratio": 0.6599999999999999,
+  "esp_active_ma": 85,
+  "esp_wake_ma": 130,
+  "wake_s": 8.0,
+  "board_sleep_ma_5v": 12,
+  "boost_quiescent_ma": 2,
+  "ring_avg_ma_5v": 45,
+  "ring_idle_ma_5v": 15,
+  "gps_ma": 45,
+  "uv_led_w": 2.3,
+  "ir_led_w": 0.15,
+  "led_on_s_per_cycle": 0.25,
+  "solar_peak_w": 2.0,
+  "sun_hours": 5.0,
+  "solar_derate": 0.65
+ },
+ "solar_wh_per_day": 6.5,
+ "demo_always_on_30s": {
+  "esp32_w": 0.5,
+  "ring_w": 0.265,
+  "gps_w": 0.265,
+  "leds_w": 0.024,
+  "total_w": 1.053,
+  "battery_hours": 12.6,
+  "battery_hours_genuine_3000mAh": 21.1,
+  "wh_per_day": 25.3
+ },
+ "deploy_5min_ring_powered": {
+  "cycles_per_day": 288.0,
+  "wake_energy_j": 6.838,
+  "sleep_w": 0.166,
+  "gps_wh_day": 0.106,
+  "wh_per_day": 4.642,
+  "days_on_battery_no_sun": 2.9,
+  "solar_margin_x": 1.4,
+  "energy_neutral": true
+ },
+ "deploy_5min_ring_switched": {
+  "cycles_per_day": 288.0,
+  "wake_energy_j": 6.838,
+  "sleep_w": 0.078,
+  "gps_wh_day": 0.106,
+  "wh_per_day": 2.525,
+  "days_on_battery_no_sun": 5.3,
+  "solar_margin_x": 2.57,
+  "energy_neutral": true
+ },
+ "deploy_15min_ring_switched": {
+  "cycles_per_day": 96.0,
+  "wake_energy_j": 6.838,
+  "sleep_w": 0.078,
+  "gps_wh_day": 0.106,
+  "wh_per_day": 2.16,
+  "days_on_battery_no_sun": 6.2,
+  "solar_margin_x": 3.01,
+  "energy_neutral": true
+ }
+}

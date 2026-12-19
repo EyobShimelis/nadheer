@@ -1,0 +1,1 @@
+{"device_id":"sentinel-01","fw":"0.1.0","seq":12,"uptime_s":360,"sensor":"TCS34725","baseline_set":true,"oil_index":7.25,"algae_index":0.4,"turbidity_index":0.1,"gain":16,"saturated":false,"raw":{"uv":[1.2,3.4,5.6,10.1],"blue":[0.5,0.1,0.2,1.1],"ir":[0,0,0,0.2]},"alerts":["oil"],"lat":null,"lon":null,"water_temp_c":24.5,"battery_v":null,"rssi":-61}

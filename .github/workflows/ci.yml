@@ -1,0 +1,99 @@
+# Automatic checks on every push / pull request (free on public repos).
+# They compile the firmware, run the maths tests, the backend tests and the
+# database security tests, and check the alert levels match everywhere.
+name: checks
+on:
+  push:
+  pull_request:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Maths unit tests (no board needed)
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -Ifirmware/coastal_sentinel firmware/tests/host/test_math.cpp -o test_math
+          ./test_math
+      - name: Glow classifier - train on the example log, check the C code gives the same answers
+        run: |
+          pip install numpy
+          python3 tools/train_classifier.py tools/example_jar_log.csv --out /tmp/m --export --header /tmp/m/classifier_model.h
+          g++ -std=c++17 -Wall -Wextra -Werror -DNM_MODEL_PATH='"/tmp/m/classifier_model.h"' -Ifirmware/coastal_sentinel firmware/tests/host/test_classifier.cpp -o test_classifier
+          ./test_classifier
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 core and libraries
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.0.7
+          arduino-cli lib install "Adafruit AS7341" "Adafruit TCS34725" "Adafruit NeoPixel" "DHT sensor library" \
+            "Adafruit Unified Sensor" "ArduinoJson" "OneWire" "DallasTemperature" "TinyGPSPlus"
+      - name: Compile the buoy firmware (example secrets, never real ones)
+        run: |
+          cp firmware/coastal_sentinel/secrets.example.h firmware/coastal_sentinel/secrets.h
+          arduino-cli compile --warnings all \
+            --fqbn esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB,CDCOnBoot=cdc \
+            firmware/coastal_sentinel
+      - name: Compile the step-by-step test sketches
+        run: |
+          for d in firmware/tests/0*/; do
+            arduino-cli compile --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc "$d"
+          done
+
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: localtest
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: localtest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Edge function tests (ingest, slicks, cue)
+        run: deno test --allow-all supabase/functions/
+      - name: Database migrations + security tests
+        run: |
+          psql -v ON_ERROR_STOP=1 -f test/bootstrap.sql
+          psql -v ON_ERROR_STOP=1 -d sentinel_test -c "create extension if not exists pgcrypto schema extensions;"
+          psql -v ON_ERROR_STOP=1 -d sentinel_test -f supabase/migrations/0001_init.sql
+          psql -v ON_ERROR_STOP=1 -d sentinel_test -f supabase/migrations/0002_box_and_notes.sql
+          psql -v ON_ERROR_STOP=1 -d sentinel_test -f supabase/migrations/0003_cues_and_reports.sql
+          psql -v ON_ERROR_STOP=1 -d sentinel_test -f supabase/migrations/0003_cues_and_reports.sql   # safe to re-run
+          psql -v ON_ERROR_STOP=1 -d sentinel_test -f test/security_test.sql
+          psql -v ON_ERROR_STOP=1 -d sentinel_test -f test/fw_v02_test.sql
+          psql -v ON_ERROR_STOP=1 -d sentinel_test -f test/v06_test.sql
+          psql -v ON_ERROR_STOP=1 -d sentinel_test -f supabase/migrations/0004_glow_classifier.sql
+          psql -v ON_ERROR_STOP=1 -d sentinel_test -f supabase/migrations/0004_glow_classifier.sql   # safe to re-run
+          psql -v ON_ERROR_STOP=1 -d sentinel_test -f test/v09_test.sql
+
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Alert levels match everywhere
+        run: node tools/check_sync.mjs
+      - name: Drift estimate maths (dashboard/drift.js)
+        run: node test/drift_test.mjs
+      - name: Simulator runs (dry run)
+        run: node tools/simulator.mjs --scenario demo --dry-run --count 10 --interval 0 --seed 1
+      - name: Threshold tool runs on the example log
+        run: python3 tools/thresholds.py tools/example_jar_log.csv --out /tmp/th
+      - name: False-alarm library tool runs on the example log
+        run: python3 tools/fingerprint.py build tools/example_jar_log.csv --out /tmp/fp
+      - name: Float-test log tool runs on the example
+        run: python3 tools/float_log.py tools/example_float_log.csv --out /tmp/fl

@@ -1,0 +1,11 @@
+import puppeteer from "puppeteer-core";
+const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"], headless: true });
+const p = await b.newPage(); const errs=[]; p.on("pageerror", e => errs.push(e.message));
+await p.setViewport({ width: 1400, height: 1000 });
+await p.evaluateOnNewDocument(() => localStorage.setItem("cs-lang", "en"));
+await p.goto("file:///home/claude/sw/dashboard/index.html", { waitUntil: "load" });
+await new Promise(r => setTimeout(r, 30000));
+await p.screenshot({ path: "/tmp/p3/dash_en.png" });
+await p.click("#lang"); await new Promise(r => setTimeout(r, 800));
+await p.screenshot({ path: "/tmp/p3/dash_ar.png" });
+console.log(JSON.stringify(errs)); await b.close();

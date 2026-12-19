@@ -1,0 +1,10 @@
+import puppeteer from "puppeteer-core";
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files'], headless: true });
+const p = await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.setViewport({width:1280,height:900});
+await p.goto('file:///tmp/vt/judge.html',{waitUntil:'load'}); await new Promise(r=>setTimeout(r,3000));
+await p.screenshot({path:'/tmp/judge_full.png',fullPage:true}); const v0=await p.$('#view'); await v0.screenshot({path:'/tmp/judge_view0.png'});
+await p.evaluate(()=>{const e=document.getElementById('ex'); e.value=100; e.dispatchEvent(new Event('input'))}); await new Promise(r=>setTimeout(r,1500));
+const el=await p.$('#view'); await el.screenshot({path:'/tmp/judge_view.png'});
+await p.setViewport({width:390,height:844}); await new Promise(r=>setTimeout(r,800)); await p.screenshot({path:'/tmp/judge_mobile.png',fullPage:false});
+console.log(JSON.stringify(errs)); await b.close();
