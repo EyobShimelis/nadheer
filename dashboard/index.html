@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nadheer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%230b2540'/><path d='M9 21h14l-2 4H11z' fill='%2338b2ac'/><rect x='14' y='7' width='4' height='13' fill='%23fff'/><circle cx='16' cy='7' r='3' fill='%23f6ad55'/></svg>">
+  <meta name="theme-color" content="#061a2b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="loading">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><radialGradient id="lg" cx="70%" cy="20%" r="90%"><stop offset="0" stop-color="#0f4a6e"/><stop offset=".6" stop-color="#0a2337"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#lg)"/><g fill="none" stroke="#5fe0d3" stroke-width="22" stroke-linecap="round"><path d="M176 150a100 100 0 0 1 160 0" opacity=".55"/><path d="M206 178a60 60 0 0 1 100 0"/></g><circle cx="256" cy="222" r="28" fill="#fff"/><path d="M206 272h100l-16 60h-68z" fill="#ff6a1f"/><rect x="226" y="248" width="60" height="24" rx="6" fill="#c7ccd1"/><path d="M86 352q42-30 85 0t85 0 85 0 85 0" fill="none" stroke="#2a9fd6" stroke-width="22" stroke-linecap="round"/></svg>
+      <div>
+        <h1 id="t-title">Nadheer</h1>
+        <div class="sub" id="t-sub">Al Dhafra coastal water watch</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <span id="conn" class="conn"></span>
+      <label class="switch"><input type="checkbox" id="sim"><span id="sim-label">Show simulated buoys</span></label>
+      <button id="lang" class="btn-lang" type="button">عربي</button>
+    </div>
+  </header>
+
+  <div id="demo-banner" class="banner" hidden>
+    <span id="demo-text"></span>
+    <button id="spill" type="button" class="btn-spill">Simulate oil spill</button>
+  </div>
+  <div id="err" class="banner banner-err" hidden></div>
+
+  <main class="grid">
+    <section class="col-main">
+      <div id="kpis" class="kpis"></div>
+      <div class="card" id="card-map">
+        <div class="map-head"><h2 id="h-map">Map</h2>
+          <label class="sat"><input type="checkbox" id="slick-toggle"> <span id="l-slicks">Satellite slicks (30 days)</span></label>
+          <label class="sat sat-rep" id="rep-toggle" hidden><input type="checkbox" id="rep-layer" checked> <span id="l-reports">Public reports (7 days)</span></label>
+          <span id="slick-note" class="sat-note"></span>
+          <button id="report-open" class="btn-report" type="button" hidden>Report a sheen</button></div>
+        <div id="map"></div>
+        <form id="report-panel" class="report" hidden novalidate>
+          <h3 id="rep-h">Report something on the water</h3>
+          <p id="rep-help" class="rep-help"></p>
+          <div class="rep-row">
+            <label><span id="rep-l-kind">What did you see?</span>
+              <select id="rep-kind"></select></label>
+            <div class="rep-where-box"><span id="rep-l-where">Where?</span>
+              <div class="rep-where-line"><span id="rep-where" class="rep-where"></span>
+                <button id="rep-gps" type="button" class="btn-link">Use my location</button></div></div>
+          </div>
+          <label class="rep-note-l"><span id="rep-l-note">Note (optional)</span>
+            <textarea id="rep-note" maxlength="280" rows="2" dir="auto"></textarea></label>
+          <p id="rep-privacy" class="rep-privacy"></p>
+          <div id="rep-msg" class="rep-msg" hidden role="status"></div>
+          <div class="rep-actions">
+            <button id="rep-send" type="submit" class="btn-send">Send report</button>
+            <button id="rep-cancel" type="button" class="btn-cancel">Cancel</button>
+          </div>
+        </form>
+      </div>
+      <div class="card" id="card-charts">
+        <h2 id="h-charts">Readings</h2>
+        <div class="charts">
+          <div id="c-oil" class="chart"></div>
+          <div id="c-algae" class="chart"></div>
+          <div id="c-turb" class="chart"></div>
+        </div>
+        <h3 id="h-health" class="h-health">Buoy health</h3>
+        <div class="charts charts-health">
+          <div id="c-batt" class="chart"></div>
+          <div id="c-rh" class="chart"></div>
+          <div id="c-boxt" class="chart"></div>
+        </div>
+        <button id="table-toggle" class="btn-link" type="button"></button>
+        <div id="table-wrap" class="table-wrap" hidden></div>
+      </div>
+    </section>
+
+    <aside class="col-side">
+      <div class="card" id="card-alerts">
+        <h2 id="h-alerts">Alerts</h2>
+        <div id="alerts-open"></div>
+        <details class="resolved">
+          <summary id="h-resolved">Resolved</summary>
+          <div id="alerts-closed"></div>
+        </details>
+      </div>
+      <div class="card" id="card-buoys">
+        <h2 id="h-buoys">Buoys</h2>
+        <div id="buoy-list" class="buoy-list"></div>
+      </div>
+    </aside>
+  </main>
+  <footer id="footer" class="foot"></footer>
+
+  <script src="vendor/leaflet.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="chart.js"></script>
+  <script src="drift.js"></script>
+  <script src="demo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
